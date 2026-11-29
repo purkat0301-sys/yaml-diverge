@@ -1,0 +1,37 @@
+{
+  "shots": [
+    {
+      "output": "docs/scan.svg",
+      "command": [
+        "sh",
+        "-c",
+        "yaml-diverge scan examples/compose.yaml 2>&1"
+      ],
+      "show": "yaml-diverge scan examples/compose.yaml",
+      "expect_exit": 1,
+      "cols": 110
+    },
+    {
+      "output": "docs/fix.svg",
+      "command": [
+        "sh",
+        "-c",
+        "yaml-diverge fix examples/compose.yaml 2>&1 >/dev/null; diff examples/compose.yaml examples/compose.fixed.yaml; yaml-diverge scan examples/compose.fixed.yaml"
+      ],
+      "show": "yaml-diverge fix examples/compose.yaml > compose.fixed.yaml; diff, then scan again",
+      "expect_exit": 0,
+      "cols": 100
+    },
+    {
+      "output": "docs/eval.svg",
+      "command": [
+        "sh",
+        "-c",
+        "sed -n '3,6p;26,29p;31,31p;40,44p' docs/eval-output.txt | cut -c1-185"
+      ],
+      "show": "resolver_eval.py, suite_eval.py and synth_eval.py (excerpt)",
+      "expect_exit": 0,
+      "cols": 185
+    }
+  ]
+}

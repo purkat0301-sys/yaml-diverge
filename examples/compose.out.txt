@@ -1,0 +1,17 @@
+examples/compose.yaml:6:9: '22:22' (item) - base-60 number (1:30)
+    YAML 1.1 reads int 1342, YAML 1.2 reads str '22:22'
+examples/compose.yaml:9:16: 'NO' (value) - yes/no/on/off word
+    YAML 1.1 reads bool False, YAML 1.2 reads str 'NO'
+examples/compose.yaml:10:18: '0755' (value) - leading-zero octal (0777)
+    YAML 1.1 reads int 493, YAML 1.2 reads int 755
+examples/compose.yaml:11:18: 'off' (value) - yes/no/on/off word
+    YAML 1.1 reads bool False, YAML 1.2 reads str 'off'
+examples/compose.yaml:13:21: '1e3' (value) - exponent without a sign (1e3)
+    YAML 1.1 reads str '1e3', YAML 1.2 reads float 1000.0
+examples/compose.yaml:16:12: '2001-12-14' (value) - date or time
+    YAML 1.1 reads date/time, YAML 1.2 reads str '2001-12-14'
+examples/compose.yaml:17:10: '1_000_000' (value) - number with underscores
+    YAML 1.1 reads int 1000000, YAML 1.2 reads str '1_000_000'
+examples/compose.yaml:18:1: 'on' (key) - yes/no/on/off word
+    YAML 1.1 reads bool True, YAML 1.2 reads str 'on'
+8 scalar(s) read differently in 1 of 1 file(s)

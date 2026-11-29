@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yaml-diverge"
+version = "0.1.0"
+description = "Find the YAML values that mean different things in YAML 1.1 and 1.2: no, on, 0777, 1_000, 1:30, 1e3. Quote the risky ones before another parser reads your file differently."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "MuhammetAli Ferhat" }]
+keywords = ["yaml", "yaml-1.1", "yaml-1.2", "norway-problem", "lint", "cli", "config", "pyyaml"]
+classifiers = ["License :: OSI Approved :: MIT License", "Programming Language :: Python :: 3"]
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[project.scripts]
+yaml-diverge = "yaml_diverge.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

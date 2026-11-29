@@ -1,0 +1,44 @@
+$ python eval/resolver_eval.py 100000 20261129
+96424 plain scalars (106 hand-picked, rest random, seed 20261129)
+ 96421 / 96421  agree with PyYAML (1.1)   (judge rejected 3 strings)
+ 95994 / 96419  agree with JS yaml, version 1.1   (judge rejected 5 strings)
+ 96424 / 96424  agree with JS yaml, version 1.2 (core schema)   (judge rejected 0 strings)
+ 96062 / 96417  agree with (lenient judge, see docs/EVAL.md) ruamel.yaml, version 1.2   (judge rejected 7 strings)
+  423 of the 425 differences vs JS yaml, version 1.1 are strings such as 'e9' or '.' that the judge reads as NaN; not counted below
+  DIFF vs JS yaml, version 1.1: '._3': mine str '._3' / judge float 0.3
+  DIFF vs JS yaml, version 1.1: '._1': mine str '._1' / judge float 0.1
+  DIFF vs ruamel.yaml, version 1.2: '0b101': mine str '0b101' / judge int 5
+  DIFF vs ruamel.yaml, version 1.2: '1_000': mine str '1_000' / judge int 1000
+  DIFF vs ruamel.yaml, version 1.2: '1__0': mine str '1__0' / judge int 10
+  DIFF vs ruamel.yaml, version 1.2: '1_': mine str '1_' / judge int 1
+  DIFF vs ruamel.yaml, version 1.2: '0_': mine str '0_' / judge int 0
+  DIFF vs ruamel.yaml, version 1.2: '0__': mine str '0__' / judge int 0
+  DIFF vs ruamel.yaml, version 1.2: '2001-12-14': mine str '2001-12-14' / judge date/time
+  DIFF vs ruamel.yaml, version 1.2: '2001-12-14t21:59:43.10-05:00': mine str '2001-12-14t21:59:43.10-05:00' / judge date/time
+  DIFF vs ruamel.yaml, version 1.2: '2001-12-14T21:59:43Z': mine str '2001-12-14T21:59:43Z' / judge date/time
+  DIFF vs ruamel.yaml, version 1.2: '2001-12-14': mine str '2001-12-14' / judge date/time
+  DIFF vs ruamel.yaml, version 1.2: '1_0.5': mine str '1_0.5' / judge float 10.5
+  DIFF vs ruamel.yaml, version 1.2: '.5_5': mine str '.5_5' / judge float 0.55
+  ... 343 more vs ruamel.yaml, version 1.2
+
+$ python eval/suite_eval.py yaml-test-suite
+308 valid test documents in the suite
+[A] PyYAML (1.1) vs JS yaml 1.2, scan()
+    239 documents both sides read
+     12 read to different data
+      3 of those flagged by the scanner
+      9 differing documents NOT flagged: 652Z, HM87/01, J7PZ, JEF9/02, L24T/01, S4JQ, UKK6/02, X38W, Y2GN
+      0 flagged documents whose data is the same: 
+[B] JS yaml 1.1 vs JS yaml 1.2, scan(--wide)
+    254 documents both sides read
+      7 read to different data
+      7 of those flagged by the scanner
+      0 differing documents NOT flagged: 
+      0 flagged documents whose data is the same: 
+
+$ python eval/synth_eval.py 3000 20261129
+3000 generated documents (seed 20261129)
+[A] PyYAML (1.1) vs JS yaml 1.2, scan(): 2964 read by both, 2355 differ, 2354 of those flagged, 1 missed, 0 false alarms
+[B] PyYAML or JS yaml 1.1 vs JS yaml 1.2, scan(--wide): 2641 read by both, 2160 differ, 2139 of those flagged, 21 missed, 0 false alarms
+fix(): changed 2496 documents; 0 still flagged afterwards; of 2971 fixed documents read by all, 2799 read the same by JS 1.1 and 1.2, 2970 by PyYAML and JS 1.2
+of the 21 missed in [B], 21 contain a plain scalar that JS yaml 1.1 reads as NaN although it is not a number (see docs/EVAL.md)
