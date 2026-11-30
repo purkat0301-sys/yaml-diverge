@@ -42,3 +42,9 @@ $ python eval/synth_eval.py 3000 20261129
 [B] PyYAML or JS yaml 1.1 vs JS yaml 1.2, scan(--wide): 2641 read by both, 2160 differ, 2139 of those flagged, 21 missed, 0 false alarms
 fix(): changed 2496 documents; 0 still flagged afterwards; of 2971 fixed documents read by all, 2799 read the same by JS 1.1 and 1.2, 2970 by PyYAML and JS 1.2
 of the 21 missed in [B], 21 contain a plain scalar that JS yaml 1.1 reads as NaN although it is not a number (see docs/EVAL.md)
+
+# 0.2.0, 2026-11-30
+$ python eval/merge_eval.py
+2000 generated documents (seed 20261130); a document is flagged when scan(merge_keys=True) reports anything
+[A] PyYAML (1.1, merge keys) vs JS yaml 1.2: 2000 documents, 1804 differ, 1804 of those flagged, 0 missed, 0 false alarms
+[B] JS yaml 1.1 (merge on) vs JS yaml 1.2: 2000 documents, 1688 differ, 1628 of those flagged, 60 missed, 176 false alarms

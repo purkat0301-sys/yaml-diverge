@@ -1,0 +1,3 @@
+examples/merge.yaml:6:3: '<<' (key) - merge key (<<)
+    YAML 1.1 reads a merge key (the aliased mapping is merged in), YAML 1.2 reads str '<<'
+1 scalar(s) read differently in 1 of 1 file(s)

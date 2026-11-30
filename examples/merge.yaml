@@ -1,0 +1,11 @@
+defaults: &defaults
+  restart: always
+  log_level: info
+
+web:
+  <<: *defaults
+  image: web:latest
+
+worker:
+  "<<": *defaults
+  image: worker:latest

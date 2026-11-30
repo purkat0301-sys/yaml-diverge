@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "yaml-diverge"
-version = "0.1.0"
+version = "0.2.0"
 description = "Find the YAML values that mean different things in YAML 1.1 and 1.2: no, on, 0777, 1_000, 1:30, 1e3. Quote the risky ones before another parser reads your file differently."
 readme = "README.md"
 license = { file = "LICENSE" }

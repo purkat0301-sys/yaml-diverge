@@ -30,6 +30,7 @@ pip install git+https://github.com/purkat0301-sys/yaml-diverge
 
 yaml-diverge scan docker-compose.yaml other.yaml   # exit 1 if any value is read differently
 yaml-diverge scan --wide config.yaml               # also what looser 1.1 parsers do
+yaml-diverge scan --merge-keys config.yaml         # also << merge keys
 yaml-diverge scan --format json config.yaml        # for scripts
 yaml-diverge fix config.yaml > config.fixed.yaml   # quote the risky values
 yaml-diverge fix --in-place config.yaml
@@ -57,7 +58,18 @@ for f in scan(open("config.yaml").read()):
 
 `--wide` adds readings from the looser 1.1 parsers: `y`/`n` letters, `1e3` as a float, `09:30`, `08`, `2001-1-1`, `-.6`.
 
-Quoted, tagged and block scalars are never reported. Merge keys, duplicate keys and structure are out of scope.
+`--merge-keys` adds `<<` keys: YAML 1.1 parsers such as PyYAML merge the aliased mapping in, a YAML 1.2 core parser keeps a key named `<<`. A plain `<<` used as a value or list item is reported too, because PyYAML cannot load it. `fix` quotes those values but never a merge key (quoting turns the merge off).
+
+Quoted, tagged and block scalars are never reported. Duplicate keys and structure are out of scope.
+
+## Pre-commit
+
+```yaml
+- repo: https://github.com/purkat0301-sys/yaml-diverge
+  rev: <commit-sha>   # no release tags yet
+  hooks:
+    - id: yaml-diverge          # add  args: [--merge-keys]  to check << too
+```
 
 ## Fix
 
@@ -79,6 +91,7 @@ The scalar readings were compared with PyYAML, the JavaScript `yaml` package (ve
 - JS `yaml` 1.1 (for `--wide`): 95,994 / 96,419; 423 of the 425 differences are strings such as `e9` that this package reads as NaN.
 - ruamel.yaml's "1.2" mode is lenient: it still reads `0b101`, `1_000` and dates the 1.1 way (355 differences). So a value like `1_000` is flagged because one real 1.2 parser disagrees with 1.1, even if ruamel does not.
 - On 3,000 generated documents (mostly risky on purpose): 2,354 of 2,355 differing documents flagged, 0 false alarms; after `fix`, 0 documents flagged and 2,970 of 2,971 read the same by PyYAML and JS 1.2. The official test suite is about syntax: 3 of its 12 differing documents contain a divergent scalar and all 3 were flagged; the other 9 are syntax and tag differences that this tool does not claim.
+- `--merge-keys` on 2,000 generated documents: all 1,804 that PyYAML and JS `yaml` 1.2 load differently were flagged, 0 false alarms. Against JS `yaml` in 1.1 mode the rules differ for quoted `<<` and `<<` as a value; see [docs/EVAL.md](docs/EVAL.md#4-merge-keys---merge-keys-evalmerge_evalpy-020).
 - Limits: "1.1" means PyYAML by default; all inputs are made-up or from the test suite, so how common each kind is in real files is not measured. Details and the first-run failures: [docs/EVAL.md](docs/EVAL.md).
 
 ## Other tools

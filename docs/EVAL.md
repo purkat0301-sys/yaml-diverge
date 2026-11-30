@@ -48,10 +48,21 @@ The suite is about syntax, not scalar types, so few documents are in scope. The 
 - The 21 misses in B each contain a plain scalar that JS `yaml` 1.1 reads as NaN although it is not a number (the judge bug above), so the documents differ for a reason we do not copy.
 - `fix()` (with `--wide`): 2,496 documents changed; **0 still flagged afterwards**; of 2,971 fixed documents readable by all, PyYAML and JS 1.2 now read **2,970** the same (the one left is the `.NaN`/`.nan` document), JS 1.1 and JS 1.2 read 2,799 the same (the rest again involve the NaN judge bug).
 
+## 4. Merge keys, `--merge-keys` (`eval/merge_eval.py`, 0.2.0)
+
+Run once on 2026-11-30 (北京时间 13:33) after the feature was written: 2,000 generated documents (seed 20261130) that use `<<` in 15 ways (block, flow, list of aliases, inline mapping, `? <<`, quoted, tagged `!!str`, as a value, as a list item, `<<x`, merge with a scalar). Every other scalar is an ordinary word, so a difference can only come from `<<`. Labels are what real parsers load, not my own: a document differs when the two judges load different data or only one fails.
+
+| judges | differ | flagged | missed | false alarms |
+|---|---|---|---|---|
+| PyYAML 6 `safe_load` (1.1, merges) vs JS `yaml` 2.9.1 version 1.2 | 1,804 of 2,000 | 1,804 | 0 | 0 |
+| JS `yaml` 2.9.1 version 1.1 with `merge: true` vs version 1.2 | 1,688 of 2,000 | 1,628 | 60 | 176 |
+
+The second row is a different 1.1 reader, and every mismatch has one of two causes. All 60 misses contain a **quoted or `!!str`-tagged** `<<` key, which JS `yaml` 1.1 still merges but PyYAML and the 1.1 merge-key spec treat as a plain string key; these are not reported. All 176 "false alarms" contain a plain `<<` **value or list item**, which PyYAML cannot load (it resolves to the merge tag) while JS `yaml` 1.1 reads the string `<<`; yaml-diverge reports those because PyYAML is the default "1.1" here. Output: [eval-output.txt](eval-output.txt). The generator is mine, so this shows agreement on this mix of forms, not how common they are.
+
 ## What this does not cover
 
 - Only **plain** scalars. Quoted, tagged and block scalars are never reported.
-- Only the scalar *type and value*. Merge keys `<<` (many 1.2 parsers still support them), duplicate keys, tags, anchors and structure differences are out of scope.
+- Only the scalar *type and value*. Merge keys `<<` are only reported with `--merge-keys` (section 4); many 1.2 parsers still support them as an option. Duplicate keys, tags, anchors and structure differences are out of scope.
 - Parsers other than PyYAML, JS `yaml` and (as a lenient judge) ruamel were not run. Go and Ruby readers of 1.1 differ from PyYAML in places (for example `y`/`n`); `--wide` is a best effort, judged only by JS `yaml` 1.1.
 - Timestamps are compared only as "is a timestamp", never by value.
 - `fix` always makes the value a **string**. If you really wanted `0755` as an octal number, change the file by hand.
@@ -66,4 +77,5 @@ The suite is about syntax, not scalar types, so few documents are in scope. The 
 5. The generated-document run crashed on `0x_` (matches the 1.1 int pattern, but PyYAML cannot load it). It is now reported as "a load error".
 6. `--wide` first matched JS 1.1 on 19,121 of 19,285 strings in a 20,000-string run. I added `09:30`, `08`, `2001-1-1` and `-.6` after seeing the differences. I then found `--wide` was not a superset of the default (`-.6` is a string for PyYAML but a float for JS) and made it the union of both readings. That alone fixed 929 documents in the `fix` check.
 7. The suite comparison first used Python dicts, which treat `0` and `False` as one key; replaced by an ordered list of pairs.
-8. I removed `<<` (merge key) from the reported kinds after reasoning that it is not a scalar-type difference.
+8. I removed `<<` (merge key) from the reported kinds after reasoning that it is not a scalar-type difference. In 0.2.0 it came back as the opt-in `--merge-keys`.
+9. 0.2.0: while writing the merge-key tests I found that PyYAML cannot load a plain `<<` used as a value or list item, so `--merge-keys` reports those too (and `fix` quotes them).

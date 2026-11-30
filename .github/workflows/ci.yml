@@ -27,3 +27,5 @@ jobs:
           diff /tmp/out.txt examples/compose.out.txt
           yaml-diverge fix examples/compose.yaml 2>/dev/null | diff - examples/compose.fixed.yaml
           yaml-diverge scan examples/compose.fixed.yaml
+          if yaml-diverge scan --merge-keys examples/merge.yaml > /tmp/merge.txt; then echo 'expected exit 1'; exit 1; fi
+          diff /tmp/merge.txt examples/merge.out.txt

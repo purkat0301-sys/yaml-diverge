@@ -43,6 +43,8 @@ class Reading:
             return "a load error"
         if self.type == "timestamp":
             return "date/time"
+        if self.type == "merge":
+            return "a merge key (the aliased mapping is merged in)"
         return f"{self.type} {self.value!r}"
 
 
@@ -233,11 +235,21 @@ class Finding:
     single_line: bool
 
 
-def scan(source: str, wide: bool = False) -> list[Finding]:
+MERGE_KIND = "merge key (<<)"
+
+
+def scan(source: str, wide: bool = False, merge_keys: bool = False) -> list[Finding]:
     """Find plain scalars that YAML 1.1 and YAML 1.2 read differently.
 
     With ``wide=True`` a scalar is also reported when the looser 1.1 reading
     (see ``resolve11``) differs from the 1.2 one.
+
+    With ``merge_keys=True`` every plain ``<<`` mapping key is reported too:
+    YAML 1.1 parsers such as PyYAML merge the aliased mapping in, while a
+    YAML 1.2 core-schema parser keeps ``<<`` as an ordinary string key.
+    ``fix`` never quotes these, because quoting would turn the merge off.
+    A plain ``<<`` used as a value or list item is reported as well (PyYAML
+    fails to load it; 1.2 reads the string); ``fix`` does quote that one.
     """
     out: list[Finding] = []
     stack: list[list] = []  # [kind, child_count]
@@ -267,6 +279,17 @@ def scan(source: str, wide: bool = False) -> list[Finding]:
                 r = role()
                 if ev.style is not None or not ev.implicit[0]:
                     continue
+                if merge_keys and ev.value == "<<":
+                    m = ev.start_mark
+                    if r == "key":
+                        out.append(Finding(
+                            m.line + 1, m.column + 1, m.index, ev.end_mark.index, ev.value, r,
+                            MERGE_KIND, Reading("merge", None), Reading("str", "<<"), True))
+                    else:  # 1.1 resolves it to the merge tag, which PyYAML cannot build as a value
+                        out.append(Finding(
+                            m.line + 1, m.column + 1, m.index, ev.end_mark.index, ev.value, r,
+                            "<< outside a key", Reading("error", None), Reading("str", "<<"), True))
+                    continue
                 r12 = resolve12(ev.value)
                 readings = [resolve11(ev.value)]
                 if wide:
@@ -289,12 +312,12 @@ def fix(source: str, findings: list[Finding] | None = None, wide: bool = False) 
     """Double-quote every single-line divergent plain scalar.
 
     Returns the new text and how many scalars were quoted. Multi-line plain
-    scalars are left alone (scan still reports them).
+    scalars are left alone (scan still reports them), and so are merge keys.
     """
     fs = scan(source, wide) if findings is None else findings
     pieces, pos, n = [], 0, 0
     for f in sorted(fs, key=lambda x: x.start):
-        if not f.single_line or f.start < pos:
+        if not f.single_line or f.start < pos or f.kind == MERGE_KIND:
             continue
         if source[f.start:f.end] != f.text:
             continue

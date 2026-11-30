@@ -1,0 +1,5 @@
+- id: yaml-diverge
+  name: yaml-diverge (values YAML 1.1 and 1.2 read differently)
+  entry: yaml-diverge scan
+  language: python
+  types: [yaml]

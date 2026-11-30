@@ -26,7 +26,7 @@ def _scan(args) -> int:
     out = []
     for path in args.files:
         try:
-            found = scan(_read(path), wide=args.wide)
+            found = scan(_read(path), wide=args.wide, merge_keys=args.merge_keys)
         except (YamlError, OSError, UnicodeDecodeError) as exc:
             print(f"{path}: cannot read: {exc}", file=sys.stderr)
             bad = True
@@ -81,6 +81,8 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("scan", help="list plain scalars that differ between YAML 1.1 and 1.2 (exit 1 if any)")
     s.add_argument("files", nargs="+", help="YAML files, or - for stdin")
     s.add_argument("--wide", action="store_true", help="also report what looser 1.1 parsers do: y/n, 1e3, 09:30, 2001-1-1")
+    s.add_argument("--merge-keys", action="store_true",
+                   help="also report << merge keys: YAML 1.1 merges the mapping in, YAML 1.2 keeps a key named <<")
     s.add_argument("--format", choices=("text", "json"), default="text")
     s.set_defaults(fn=_scan)
     f = sub.add_parser("fix", help="double-quote every single-line scalar that scan reports")
